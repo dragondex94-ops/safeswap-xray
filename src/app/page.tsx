@@ -31,7 +31,7 @@ interface WalletScanResult {
 
 interface SolanaProvider {
   publicKey?: { toString(): string };
-  connect: () => Promise<{ publicKey: { toString(): string } }>;
+  connect: () => Promise<{ publicKey?: { toString(): string } } | boolean | void>;
   disconnect?: () => Promise<void>;
   signAndSendTransaction: (
     tx: VersionedTransaction,
@@ -138,7 +138,7 @@ export default function HomePage() {
   const handleWalletToggle = async () => {
     const provider = getProvider();
     if (!provider) {
-      setErrorMsg('No browser wallet found — you can still inspect any wallet in Wallet X-Ray below.');
+      setErrorMsg('No browser wallet found вЂ” you can still inspect any wallet in Wallet X-Ray below.');
       setActiveTab('wallet');
       return;
     }
@@ -150,7 +150,7 @@ export default function HomePage() {
     }
     try {
       const res = await provider.connect();
-      const addr = res.publicKey.toString();
+      const pk = typeof res === 'object' && res !== null && res.publicKey ? res.publicKey : provider.publicKey; if (!pk) throw new Error('Wallet approved but publicKey was not returned'); const addr = pk.toString();
       setWalletAddress(addr);
       setWatchWalletInput(addr);
       loadBalance(addr);
@@ -295,7 +295,7 @@ export default function HomePage() {
 
     ctx.fillStyle = '#2dd4bf';
     ctx.font = 'bold 24px sans-serif';
-    ctx.fillText('SAFESWAP X-RAY  •  POWERED BY COINGECKO', 64, 86);
+    ctx.fillText('SAFESWAP X-RAY  вЂў  POWERED BY COINGECKO', 64, 86);
 
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 64px sans-serif';
@@ -319,8 +319,8 @@ export default function HomePage() {
 
     ctx.fillStyle = '#cbd5e1';
     ctx.font = '26px sans-serif';
-    ctx.fillText(`Liquidity: ${formatCompactUsd(report.liquidityUsd)}  •  Age: ${report.poolAgeLabel}`, 64, 468);
-    ctx.fillText(`Mint: ${report.mintAuthority.toUpperCase()}  •  Freeze: ${report.freezeAuthority.toUpperCase()}  •  1H Buys: ${report.buyPressurePct}%`, 64, 515);
+    ctx.fillText(`Liquidity: ${formatCompactUsd(report.liquidityUsd)}  вЂў  Age: ${report.poolAgeLabel}`, 64, 468);
+    ctx.fillText(`Mint: ${report.mintAuthority.toUpperCase()}  вЂў  Freeze: ${report.freezeAuthority.toUpperCase()}  вЂў  1H Buys: ${report.buyPressurePct}%`, 64, 515);
 
     ctx.fillStyle = '#64748b';
     ctx.font = '20px sans-serif';
@@ -367,7 +367,7 @@ export default function HomePage() {
       const val = Number(quote.outAmount) / Math.pow(10, report.decimals);
       return val >= 100 ? val.toFixed(2) : val >= 1 ? val.toFixed(3) : val.toFixed(5);
     }
-    return '—';
+    return 'вЂ”';
   }, [quote, report]);
 
   const isHighRisk = report?.riskLevel === 'HIGH RISK';
@@ -402,7 +402,7 @@ export default function HomePage() {
                   Consumer App
                 </span>
               </div>
-              <p className="text-xs text-slate-400">Pre-Swap Token Check &amp; Wallet X-Ray • Powered by CoinGecko</p>
+              <p className="text-xs text-slate-400">Pre-Swap Token Check &amp; Wallet X-Ray вЂў Powered by CoinGecko</p>
             </div>
           </div>
 
@@ -442,7 +442,7 @@ export default function HomePage() {
             >
               {walletAddress
                 ? `${walletAddress.slice(0, 4)}...${walletAddress.slice(-4)}${
-                    solBalance !== null ? ` • ${solBalance.toFixed(3)} SOL` : ''
+                    solBalance !== null ? ` вЂў ${solBalance.toFixed(3)} SOL` : ''
                   }`
                 : 'Connect Wallet'}
             </button>
@@ -571,7 +571,7 @@ export default function HomePage() {
                       <div className="rounded-xl bg-slate-950/80 border border-slate-800 p-3.5">
                         <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Liquidity &amp; Pool Age</div>
                         <div className="text-lg font-extrabold text-white mt-1">
-                          {formatCompactUsd(report.liquidityUsd)} • {report.poolAgeLabel}
+                          {formatCompactUsd(report.liquidityUsd)} вЂў {report.poolAgeLabel}
                         </div>
                         <div className="text-xs text-slate-400 mt-0.5">Top Pool: {report.poolDex}</div>
                       </div>
@@ -585,7 +585,7 @@ export default function HomePage() {
                               : 'text-teal-300'
                           }`}
                         >
-                          Mint: {report.mintAuthority.toUpperCase()} • Freeze: {report.freezeAuthority.toUpperCase()}
+                          Mint: {report.mintAuthority.toUpperCase()} вЂў Freeze: {report.freezeAuthority.toUpperCase()}
                         </div>
                         <div className="text-xs text-slate-400 mt-0.5">CoinGecko Token Security Info</div>
                       </div>
@@ -684,7 +684,7 @@ export default function HomePage() {
                                   rel="noreferrer"
                                   className="text-cyan-300 hover:underline"
                                 >
-                                  TX →
+                                  TX в†’
                                 </a>
                               ) : null}
                             </div>
@@ -701,7 +701,7 @@ export default function HomePage() {
                     <div className="flex items-center justify-between">
                       <div>
                         <h2 className="text-base font-extrabold text-white">Protected Quick Swap</h2>
-                        <p className="text-xs text-slate-400">Jupiter V1 Route • Verified Before Signing</p>
+                        <p className="text-xs text-slate-400">Jupiter V1 Route вЂў Verified Before Signing</p>
                       </div>
                       <span className="text-[10px] font-extrabold px-2.5 py-1 rounded-lg bg-teal-400/15 text-teal-300">MAINNET</span>
                     </div>
@@ -733,10 +733,10 @@ export default function HomePage() {
                     <div className="rounded-xl bg-slate-950/85 border border-slate-800 p-3.5">
                       <div className="text-xs text-slate-400 font-bold">ESTIMATED RECEIVE</div>
                       <div className="text-xl font-black text-cyan-300 mt-1">
-                        {quoteLoading ? 'Quoting...' : `≈ ${estimatedOut} ${report.symbol}`}
+                        {quoteLoading ? 'Quoting...' : `в‰€ ${estimatedOut} ${report.symbol}`}
                       </div>
                       <div className="text-xs text-slate-500 mt-0.5">
-                        Route: Jupiter {quote?.routePlan?.[0]?.swapInfo?.label ? `• ${quote.routePlan[0].swapInfo.label}` : 'Aggregator'}
+                        Route: Jupiter {quote?.routePlan?.[0]?.swapInfo?.label ? `вЂў ${quote.routePlan[0].swapInfo.label}` : 'Aggregator'}
                       </div>
                     </div>
 
@@ -774,7 +774,7 @@ export default function HomePage() {
                         : swapLocked
                           ? 'Swap Locked (High Risk Token)'
                           : walletAddress
-                            ? `Swap ${paySol} SOL → ${report.symbol}`
+                            ? `Swap ${paySol} SOL в†’ ${report.symbol}`
                             : 'Connect Wallet to Swap'}
                     </button>
 
@@ -791,7 +791,7 @@ export default function HomePage() {
                         rel="noreferrer"
                         className="block w-full text-center py-2.5 rounded-xl bg-cyan-500/15 border border-cyan-400/40 text-xs font-extrabold text-cyan-200"
                       >
-                        View on Solscan ({txSig.slice(0, 8)}...) →
+                        View on Solscan ({txSig.slice(0, 8)}...) в†’
                       </a>
                     ) : null}
                   </div>
@@ -835,7 +835,7 @@ export default function HomePage() {
                   <div>
                     <div className="text-[10px] font-bold uppercase text-slate-400">SOL + Token Value</div>
                     <div className="text-lg font-black text-teal-300">
-                      {walletScan.solBalance.toFixed(3)} SOL • {formatUsd(walletScan.totalTokensUsd)}
+                      {walletScan.solBalance.toFixed(3)} SOL вЂў {formatUsd(walletScan.totalTokensUsd)}
                     </div>
                   </div>
                   <div className="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-amber-300">
@@ -893,7 +893,7 @@ export default function HomePage() {
                           </span>
                         </div>
                         <div className="text-xs text-slate-400 mt-1">
-                          Bal: {h.amount.toLocaleString('en-US', { maximumFractionDigits: 4 })} •{' '}
+                          Bal: {h.amount.toLocaleString('en-US', { maximumFractionDigits: 4 })} вЂў{' '}
                           {formatUsd(h.valueUsd)}
                         </div>
                       </div>
@@ -905,7 +905,7 @@ export default function HomePage() {
                         }}
                         className="px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-xs font-bold text-cyan-200 shrink-0"
                       >
-                        X-Ray →
+                        X-Ray в†’
                       </button>
                     </div>
                   ))}
@@ -916,7 +916,7 @@ export default function HomePage() {
         )}
 
         <footer className="text-center text-xs text-slate-500 pt-2">
-          SafeSwap X-Ray • Market, Pool, Trade &amp; Security Data Powered by CoinGecko
+          SafeSwap X-Ray вЂў Market, Pool, Trade &amp; Security Data Powered by CoinGecko
         </footer>
       </div>
     </div>
